@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+const struct Point MOVE_NONE = {.x=0, .y=0};
 const struct Point MOVE_UP = {.x=0, .y=-1};
 const struct Point MOVE_DOWN = {.x=0, .y=1};
 const struct Point MOVE_RIGHT = {.x=1, .y=0};

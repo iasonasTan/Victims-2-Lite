@@ -25,6 +25,7 @@ struct Rect {
     struct Size* siz;
 };
 
+extern const struct Point MOVE_NONE;
 extern const struct Point MOVE_UP;
 extern const struct Point MOVE_DOWN;
 extern const struct Point MOVE_RIGHT;
