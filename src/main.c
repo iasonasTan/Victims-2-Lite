@@ -1,13 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-
 #include "display.h"
+#include "game.h"
 
 int main() {
-    printf("Hello\n");
-    update();
+    struct Point pos = {.x = 0, .y = 0};
+    struct Size siz = {.w = 10, .h = 10};
+    struct Rect rect1 = {.pos = &pos, .siz = &siz};
+
+    move(&rect1, MOVE_UP, 2);
+    move(&rect1, MOVE_RIGHT, 3);
+
+    print(rect1);
+
     return 0;
 }
