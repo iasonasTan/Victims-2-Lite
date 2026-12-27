@@ -1,0 +1,6 @@
+OUT_DIR="out"
+SRC_DIR="src"
+OUT_FILE="$OUT_DIR/game"
+INCLUDE_DIR="include"
+RES_DIR="res"
+RELEASE_NAME="Game.zip"
