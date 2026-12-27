@@ -27,6 +27,7 @@ int isColl(struct Rect* rect1, struct Rect* rect2) {
         (r1x+r1w > r2x && r1x+r1w < r2x+r2w);
     int collv = (r2y+r2h > r1y && r2y+r2h < r1y+r1h) ||
         (r1y+r1h > r2y && r1y+r1h < r2y+r2h);
+    return collh && collv;
 }
 
 void print(struct Rect rect) {

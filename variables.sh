@@ -1,6 +1,7 @@
 OUT_DIR="out"
 SRC_DIR="src"
-OUT_FILE="$OUT_DIR/game"
+OUT_FILE="game"
 INCLUDE_DIR="include"
 RES_DIR="res"
 RELEASE_NAME="Game.zip"
+LIBRARIES="-lSDL2 -lSDL2_image"

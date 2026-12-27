@@ -17,9 +17,9 @@ fi
 mkdir "$OUT_DIR"
 
 # Compile source
-gcc $COMPILER_ARGS --include-directory="$INCLUDE_DIR" \
+gcc $COMPILER_ARGS $LIBRARIES --include-directory="$INCLUDE_DIR" \
     $(find "$SRC_DIR" -type f -name "*.c") \
-    -o "$OUT_FILE"
+    -o "$OUT_DIR/$OUT_FILE"
 
 # Copy res
 cp -r "$RES_DIR"/* "$OUT_DIR"
