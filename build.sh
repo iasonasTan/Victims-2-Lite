@@ -1,5 +1,12 @@
 #!/bin/bash
 source variables.sh
+set -e
+
+# $1 is the compile type [debug, release]
+COMPILER_ARGS=""
+if [[ $1 == "debug" ]] ; then
+    COMPILER_ARGS="-g -O0"
+fi
 
 # Clear old out
 if [[ -d "$OUT_DIR" ]] ; then
@@ -10,7 +17,7 @@ fi
 mkdir "$OUT_DIR"
 
 # Compile source
-gcc --include-directory="$INCLUDE_DIR" \
+gcc $COMPILER_ARGS --include-directory="$INCLUDE_DIR" \
     $(find "$SRC_DIR" -type f -name "*.c") \
     -o "$OUT_FILE"
 
