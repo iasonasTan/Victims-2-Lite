@@ -4,7 +4,7 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 
-#define WINDOW_TITLE "SDL Game"
+#define WINDOW_TITLE "Victims 2 Lite"
 #define WINDOW_X 0
 #define WINDOW_Y 0
 #define WINDOW_WIDTH 700

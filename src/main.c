@@ -28,11 +28,11 @@ int main() {
 
     struct DrawableRect playerDrect = {
         .rect = &playerRect,
-        .textr = IMG_LoadTexture(display.rendr, "player.jpg")
+        .textr = IMG_LoadTexture(display.rendr, "player.png")
     };
     struct DrawableRect targetDrect = {
         .rect = &targetRect,
-        .textr = IMG_LoadTexture(display.rendr, "target.png")
+        .textr = IMG_LoadTexture(display.rendr, "victim.png")
     };
 
     struct DrawableText scoreDtext;
