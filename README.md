@@ -1,7 +1,17 @@
 # Victims 2 Lite
 
 This is a lite version of Victims 2 Game.
-This version contains less settings/menus, uses SDL2 and is written in C.
+
+## Difference from Victims 2:
+
+This version:
+
+1. Uses SDL2 and is written in C
+2. Doesn't save score
+3. Doesn't have powerups
+4. Has less animations
+5. Has only modern graphics
+6. No mouse-based movement
 
 ## About game
 
