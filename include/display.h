@@ -13,6 +13,7 @@
 struct Display {
     SDL_Window* win;
     SDL_Renderer* rendr;
+    SDL_Texture* backgr;
 };
 
 struct DrawableRect {

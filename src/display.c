@@ -15,13 +15,15 @@ void draw(struct Display* display, struct DrawableRect* drect) {
 
 void initializeDisplay(struct Display* display) {
     SDL_Init(SDL_INIT_VIDEO);
-    IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
+    IMG_Init(IMG_INIT_PNG);
     TTF_Init();
     display->win = SDL_CreateWindow(WINDOW_TITLE, WINDOW_X, WINDOW_Y, WINDOW_WIDTH, WINDOW_HEIGHT, 0);
     display->rendr = SDL_CreateRenderer(display->win, -1, 0);
+    display->backgr = IMG_LoadTexture(display->rendr, "background.png");
 }
 
 void destroyDisplay(struct Display* display) {
+    SDL_DestroyTexture(display->backgr);
     SDL_DestroyRenderer(display->rendr);
     SDL_DestroyWindow(display->win);
 
@@ -29,7 +31,6 @@ void destroyDisplay(struct Display* display) {
     SDL_Quit();
     TTF_Quit();
 }
-
 
 void destroyDrawableRect(struct DrawableRect* drect) {
     SDL_DestroyTexture(drect->textr);
@@ -51,4 +52,5 @@ void drawText(struct Display* display, struct DrawableText* dtext) {
 void destroyDrawableText(struct Display* display, struct DrawableText* dtext) {
     SDL_FreeSurface(dtext->surfaceMessage);
     SDL_DestroyTexture(dtext->message);
+    TTF_CloseFont(dtext->font);
 }

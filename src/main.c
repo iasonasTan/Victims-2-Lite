@@ -44,10 +44,7 @@ int main() {
     int exit = 0;
     SDL_Event event;
     while(!exit) {
-        // UPDATE
-    	while(SDL_PollEvent(&event)) {
-            exit = handleEvent(event, &playerRect);
-    	}
+        exit = handleEvent(event, &playerRect);
         if(isColl(&playerRect, &targetRect)) {
             randomPos(&targetRect);
             score = score + 1;
@@ -58,6 +55,7 @@ int main() {
 
     	// RENDER
     	SDL_RenderClear(display.rendr);
+        SDL_RenderCopy(display.rendr, display.backgr, NULL, NULL);
     	draw(&display, &playerDrect);
         draw(&display, &targetDrect);
         drawText(&display, &scoreDtext);
@@ -72,6 +70,7 @@ int main() {
 }
 
 int handleEvent(SDL_Event event, struct Rect* player) {
+    SDL_PollEvent(&event);
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
     if(currentKeyStates[SDL_SCANCODE_W]) { move(player, MOVE_UP, 5); }
     if(currentKeyStates[SDL_SCANCODE_A]) { move(player, MOVE_LEFT, 5); }
