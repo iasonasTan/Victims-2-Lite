@@ -46,9 +46,7 @@ int main() {
     while(!exit) {
         // UPDATE
     	while(SDL_PollEvent(&event)) {
-    	    if(event.type == SDL_KEYDOWN) {
-                exit = handleEvent(event, &playerRect);
-            }
+            exit = handleEvent(event, &playerRect);
     	}
         if(isColl(&playerRect, &targetRect)) {
             randomPos(&targetRect);
@@ -74,13 +72,10 @@ int main() {
 }
 
 int handleEvent(SDL_Event event, struct Rect* player) {
-    struct Point direction = MOVE_NONE;
-    switch(event.key.keysym.sym) {
-        case SDLK_w: direction = MOVE_UP;    break;
-        case SDLK_a: direction = MOVE_LEFT;  break;
-        case SDLK_s: direction = MOVE_DOWN;  break;
-        case SDLK_d: direction = MOVE_RIGHT; break;
-    }
-    move(player, direction, 5);
-    return event.key.keysym.sym == SDLK_ESCAPE; // If escape is pressed; return 1
+    const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
+    if(currentKeyStates[SDL_SCANCODE_W]) { move(player, MOVE_UP, 5); }
+    if(currentKeyStates[SDL_SCANCODE_A]) { move(player, MOVE_LEFT, 5); }
+    if(currentKeyStates[SDL_SCANCODE_S]) { move(player, MOVE_DOWN, 5); }
+    if(currentKeyStates[SDL_SCANCODE_D]) { move(player, MOVE_RIGHT, 5); }
+    return event.key.keysym.sym == SDLK_ESCAPE && event.type == SDL_KEYDOWN; // If escape is pressed; return 1
 }
