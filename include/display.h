@@ -13,31 +13,31 @@
 #define WINDOW_HEIGHT 500
 
 typedef struct {
-    SDL_Window* win;
-    SDL_Renderer* rendr;
-    SDL_Texture* backgr;
+    SDL_Window* win_p;
+    SDL_Renderer* rendr_p;
+    SDL_Texture* backgr_p;
 } Display;
 
 typedef struct {
-    Rect* rect;
-    SDL_Texture* textr;
+    Rect* rect_p;
+    SDL_Texture* textr_p;
 } DrawableRect;
 
 typedef struct {
-    SDL_Surface* surfaceMessage;
-    SDL_Texture* message;
-    char* text;
-    SDL_Rect* rect;
-    TTF_Font* font;
+    SDL_Surface* surfaceMessage_p;
+    SDL_Texture* message_p;
+    char* text_p;
+    SDL_Rect* rect_p;
+    TTF_Font* font_p;
     SDL_Color color;
 } DrawableText;
 
-void initializeDisplay(Display* display);
-void destroyDisplay(Display* display);
+void initializeDisplay(Display* display_p);
+void destroyDisplay(Display* display_p);
 
-void draw(Display* display, DrawableRect* rect);
-void destroyDrawableRect(DrawableRect* drect);
+void draw(Display* display_p, DrawableRect* rect_p);
+void destroyDrawableRect(DrawableRect* drect_p);
 
-void initDrawableText(Display* display, DrawableText* dtext, SDL_Rect* rect, char* text);
-void drawText(Display* display, DrawableText* dtext);
-void destroyDrawableText(DrawableText* dtext);
+void initDrawableText(Display* display_p, DrawableText* dtext_p, SDL_Rect* rect_p, char* text);
+void drawText(Display* display_p, DrawableText* dtext_p);
+void destroyDrawableText(DrawableText* dtext_p);

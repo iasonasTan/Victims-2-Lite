@@ -6,54 +6,54 @@
 
 #include "game.h"
 
-void initializeDisplay(Display* display) {
+void initializeDisplay(Display* display_p) {
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_PNG);
     TTF_Init();
-    display->win = SDL_CreateWindow(WINDOW_TITLE, WINDOW_X, WINDOW_Y, WINDOW_WIDTH, WINDOW_HEIGHT, 0);
-    display->rendr = SDL_CreateRenderer(display->win, -1, 0);
-    display->backgr = IMG_LoadTexture(display->rendr, "background.png");
+    display_p->win_p = SDL_CreateWindow(WINDOW_TITLE, WINDOW_X, WINDOW_Y, WINDOW_WIDTH, WINDOW_HEIGHT, 0);
+    display_p->rendr_p = SDL_CreateRenderer(display_p->win_p, -1, 0);
+    display_p->backgr_p = IMG_LoadTexture(display_p->rendr_p, "background.png");
 }
 
-void destroyDisplay(Display* display) {
-    SDL_DestroyTexture(display->backgr);
-    SDL_DestroyRenderer(display->rendr);
-    SDL_DestroyWindow(display->win);
+void destroyDisplay(Display* display_p) {
+    SDL_DestroyTexture(display_p->backgr_p);
+    SDL_DestroyRenderer(display_p->rendr_p);
+    SDL_DestroyWindow(display_p->win_p);
 
     IMG_Quit();
     SDL_Quit();
     TTF_Quit();
 }
 
-void draw(Display* display, DrawableRect* drect) {
+void draw(Display* display_p, DrawableRect* drect_p) {
     const SDL_Rect sdlrect = {
-        .x=drect->rect->pos->x,
-        .y=drect->rect->pos->y,
-        .w=drect->rect->siz->w,
-        .h=drect->rect->siz->h
+        .x=drect_p->rect_p->pos_p->x,
+        .y=drect_p->rect_p->pos_p->y,
+        .w=drect_p->rect_p->siz_p->w,
+        .h=drect_p->rect_p->siz_p->h
     };
-    SDL_RenderCopy(display->rendr, drect->textr, NULL, &sdlrect);
+    SDL_RenderCopy(display_p->rendr_p, drect_p->textr_p, NULL, &sdlrect);
 }
 
-void destroyDrawableRect(DrawableRect* drect) {
-    SDL_DestroyTexture(drect->textr);
+void destroyDrawableRect(DrawableRect* drect_p) {
+    SDL_DestroyTexture(drect_p->textr_p);
 }
 
-void initDrawableText(Display* display, DrawableText* dtext, SDL_Rect* rect, char* text) {
-    dtext->font = TTF_OpenFont("noto_serif_display_light.ttf", 24);
-    dtext->text = text;
-    dtext->rect = rect;
-    dtext->color = (SDL_Color){255, 255, 255, 255};
-    dtext->surfaceMessage = TTF_RenderText_Solid(dtext->font, dtext->text, dtext->color);
-    dtext->message = SDL_CreateTextureFromSurface(display->rendr, dtext->surfaceMessage);
+void initDrawableText(Display* display_p, DrawableText* dtext_p, SDL_Rect* rect_p, char* text) {
+    dtext_p->font_p = TTF_OpenFont("noto_serif_display_light.ttf", 24);
+    dtext_p->text_p = text;
+    dtext_p->rect_p = rect_p;
+    dtext_p->color = (SDL_Color){255, 255, 255, 255};
+    dtext_p->surfaceMessage_p = TTF_RenderText_Solid(dtext_p->font_p, dtext_p->text_p, dtext_p->color);
+    dtext_p->message_p = SDL_CreateTextureFromSurface(display_p->rendr_p, dtext_p->surfaceMessage_p);
 }
 
-void drawText(Display* display, DrawableText* dtext) {
-    SDL_RenderCopy(display->rendr, dtext->message, NULL, dtext->rect);
+void drawText(Display* display_p, DrawableText* dtext_p) {
+    SDL_RenderCopy(display_p->rendr_p, dtext_p->message_p, NULL, dtext_p->rect_p);
 }
 
-void destroyDrawableText(DrawableText* dtext) {
-    SDL_FreeSurface(dtext->surfaceMessage);
-    SDL_DestroyTexture(dtext->message);
-    TTF_CloseFont(dtext->font);
+void destroyDrawableText(DrawableText* dtext_p) {
+    SDL_FreeSurface(dtext_p->surfaceMessage_p);
+    SDL_DestroyTexture(dtext_p->message_p);
+    TTF_CloseFont(dtext_p->font_p);
 }
