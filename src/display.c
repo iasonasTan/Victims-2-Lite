@@ -6,7 +6,7 @@
 
 #include "game.h"
 
-void initializeDisplay(struct Display* display) {
+void initializeDisplay(Display* display) {
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_PNG);
     TTF_Init();
@@ -15,7 +15,7 @@ void initializeDisplay(struct Display* display) {
     display->backgr = IMG_LoadTexture(display->rendr, "background.png");
 }
 
-void destroyDisplay(struct Display* display) {
+void destroyDisplay(Display* display) {
     SDL_DestroyTexture(display->backgr);
     SDL_DestroyRenderer(display->rendr);
     SDL_DestroyWindow(display->win);
@@ -25,7 +25,7 @@ void destroyDisplay(struct Display* display) {
     TTF_Quit();
 }
 
-void draw(struct Display* display, struct DrawableRect* drect) {
+void draw(Display* display, DrawableRect* drect) {
     const SDL_Rect sdlrect = {
         .x=drect->rect->pos->x,
         .y=drect->rect->pos->y,
@@ -35,11 +35,11 @@ void draw(struct Display* display, struct DrawableRect* drect) {
     SDL_RenderCopy(display->rendr, drect->textr, NULL, &sdlrect);
 }
 
-void destroyDrawableRect(struct DrawableRect* drect) {
+void destroyDrawableRect(DrawableRect* drect) {
     SDL_DestroyTexture(drect->textr);
 }
 
-void initDrawableText(struct Display* display, struct DrawableText* dtext, SDL_Rect* rect, char* text) {
+void initDrawableText(Display* display, DrawableText* dtext, SDL_Rect* rect, char* text) {
     dtext->font = TTF_OpenFont("noto_serif_display_light.ttf", 24);
     dtext->text = text;
     dtext->rect = rect;
@@ -48,11 +48,11 @@ void initDrawableText(struct Display* display, struct DrawableText* dtext, SDL_R
     dtext->message = SDL_CreateTextureFromSurface(display->rendr, dtext->surfaceMessage);
 }
 
-void drawText(struct Display* display, struct DrawableText* dtext) {
+void drawText(Display* display, DrawableText* dtext) {
     SDL_RenderCopy(display->rendr, dtext->message, NULL, dtext->rect);
 }
 
-void destroyDrawableText(struct DrawableText* dtext) {
+void destroyDrawableText(DrawableText* dtext) {
     SDL_FreeSurface(dtext->surfaceMessage);
     SDL_DestroyTexture(dtext->message);
     TTF_CloseFont(dtext->font);

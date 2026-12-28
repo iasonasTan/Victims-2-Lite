@@ -1,29 +1,29 @@
 #pragma once
 
-struct Point {
+typedef struct {
     int x;
     int y;
-};
+} Point;
 
-struct Size {
+typedef struct {
     int w;
     int h;
-};
+} Size;
 
-struct Rect {
-    struct Point* pos;
-    struct Size* siz;
-};
+typedef struct {
+    Point* pos;
+    Size* siz;
+} Rect;
 
-extern const struct Point MOVE_UP;
-extern const struct Point MOVE_DOWN;
-extern const struct Point MOVE_RIGHT;
-extern const struct Point MOVE_LEFT;
+extern const Point MOVE_UP;
+extern const Point MOVE_DOWN;
+extern const Point MOVE_RIGHT;
+extern const Point MOVE_LEFT;
 
-void move(struct Rect* rect, struct Point direction, int steps);
+void move(Rect* rect, Point direction, int steps);
 
-int isColl(struct Rect* rect1, struct Rect* rect2);
+int isColl(Rect* rect1, Rect* rect2);
 
-void print(struct Rect rect);
+void print(Rect rect);
 
-void randomPos(struct Rect* rect);
+void randomPos(Rect* rect);

@@ -4,12 +4,12 @@
 
 #include <stdio.h>
 
-const struct Point MOVE_UP = {.x=0, .y=-1};
-const struct Point MOVE_DOWN = {.x=0, .y=1};
-const struct Point MOVE_RIGHT = {.x=1, .y=0};
-const struct Point MOVE_LEFT = {.x=-1, .y=0};
+const Point MOVE_UP = {.x=0, .y=-1};
+const Point MOVE_DOWN = {.x=0, .y=1};
+const Point MOVE_RIGHT = {.x=1, .y=0};
+const Point MOVE_LEFT = {.x=-1, .y=0};
 
-void move(struct Rect* rect, struct Point direction, int steps) {
+void move(Rect* rect, Point direction, int steps) {
     rect->pos->x += direction.x * steps;
     rect->pos->y += direction.y * steps;
 }
@@ -17,7 +17,7 @@ void move(struct Rect* rect, struct Point direction, int steps) {
 /**
  * Detecs collision between rect1 and rect2
  */
-int isColl(struct Rect* rect1, struct Rect* rect2) {
+int isColl(Rect* rect1, Rect* rect2) {
     const int r1x = rect1->pos->x;
     const int r1y = rect1->pos->y;
     const int r1w = rect1->siz->w;
@@ -37,12 +37,12 @@ int isColl(struct Rect* rect1, struct Rect* rect2) {
     return collh && collv;
 }
 
-void print(struct Rect rect) {
+void print(Rect rect) {
     printf("Rect{x=%d,y=%d,w=%d,h=%d}\n",
         rect.pos->x, rect.pos->y, rect.siz->w, rect.siz->h);
 }
 
-void randomPos(struct Rect* rect) {
+void randomPos(Rect* rect) {
     rect->pos->x = rand() % (WINDOW_WIDTH-rect->siz->w);
     rect->pos->y = rand() % (WINDOW_HEIGHT-rect->siz->h);
 }

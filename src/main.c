@@ -6,35 +6,35 @@
 #include "display.h"
 #include "game.h"
 
-int handleEvent(struct Rect* player);
+int handleEvent(Rect* player);
 
 int main() {
     // GAME BEGINS - CREATE
     int score = 0;
     int exit = 0;
 
-    struct Display display;
+    Display display;
     initializeDisplay(&display);
 
     // Player data and image
-    struct DrawableRect playerDrect = {
-        .rect = &(struct Rect){
-            .pos = &(struct Point){ .x = 0, .y = 0 },
-            .siz = &(struct Size){ .w = 100, .h = 100 }
+    DrawableRect playerDrect = {
+        .rect = &(Rect){
+            .pos = &(Point){ .x = 0, .y = 0 },
+            .siz = &(Size){ .w = 100, .h = 100 }
         },
         .textr = IMG_LoadTexture(display.rendr, "player.png")
     };
     // Target data and image
-    struct DrawableRect targetDrect = {
-        .rect = &(struct Rect){
-            .pos = &(struct Point){ .x = 250, .y = 250 },
-            .siz = &(struct Size){ .w = 100, .h = 100 }
+    DrawableRect targetDrect = {
+        .rect = &(Rect){
+            .pos = &(Point){ .x = 250, .y = 250 },
+            .siz = &(Size){ .w = 100, .h = 100 }
         },
         .textr = IMG_LoadTexture(display.rendr, "victim.png")
     };
 
     // Score drawable
-    struct DrawableText scoreDtext;
+    DrawableText scoreDtext;
     char scoreText[11];
     SDL_Rect scoreTextRect = {0, 0, 200, 50};
     sprintf(scoreText, "Score: %d", score);
@@ -47,7 +47,7 @@ int main() {
         if(isColl(playerDrect.rect, targetDrect.rect)) {
             randomPos(targetDrect.rect);
             score = score + 1;
-            destroyDrawableText(&display, &scoreDtext);
+            destroyDrawableText(&scoreDtext);
             sprintf(scoreText, "Score: %d", score);
             initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
         }
@@ -63,14 +63,14 @@ int main() {
     }
 
     // GAME ENDS - DESTROY
-    destroyDrawableText(&display, &scoreDtext);
+    destroyDrawableText(&scoreDtext);
     destroyDrawableRect(&playerDrect);
     destroyDrawableRect(&targetDrect);
     destroyDisplay(&display);
     return 0;
 }
 
-int handleEvent(struct Rect* player) {
+int handleEvent(Rect* player) {
     SDL_Event event;
     SDL_PollEvent(&event);
 
