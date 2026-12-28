@@ -30,16 +30,12 @@ struct DrawableText {
     SDL_Color color;
 };
 
-void draw(struct Display* display, struct DrawableRect* rect);
-
 void initializeDisplay(struct Display* display);
-
 void destroyDisplay(struct Display* display);
 
+void draw(struct Display* display, struct DrawableRect* rect);
 void destroyDrawableRect(struct DrawableRect* drect);
 
 void initDrawableText(struct Display* display, struct DrawableText* dtext, SDL_Rect* rect, char* text);
-
 void drawText(struct Display* display, struct DrawableText* dtext);
-
-void destroyDrawableText(struct Display* display, struct DrawableText* dtext);
+void destroyDrawableText(struct DrawableText* dtext);

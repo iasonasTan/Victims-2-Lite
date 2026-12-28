@@ -1,17 +1,10 @@
 #include "display.h"
 
-#include <stdio.h>
-
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 
 #include "game.h"
-
-void draw(struct Display* display, struct DrawableRect* drect) {
-    const SDL_Rect sdlrect = {.x=drect->rect->pos->x, .y=drect->rect->pos->y, .w=drect->rect->siz->w, .h=drect->rect->siz->h};
-    SDL_RenderCopy(display->rendr, drect->textr, NULL, &sdlrect);
-}
 
 void initializeDisplay(struct Display* display) {
     SDL_Init(SDL_INIT_VIDEO);
@@ -32,6 +25,16 @@ void destroyDisplay(struct Display* display) {
     TTF_Quit();
 }
 
+void draw(struct Display* display, struct DrawableRect* drect) {
+    const SDL_Rect sdlrect = {
+        .x=drect->rect->pos->x,
+        .y=drect->rect->pos->y,
+        .w=drect->rect->siz->w,
+        .h=drect->rect->siz->h
+    };
+    SDL_RenderCopy(display->rendr, drect->textr, NULL, &sdlrect);
+}
+
 void destroyDrawableRect(struct DrawableRect* drect) {
     SDL_DestroyTexture(drect->textr);
 }
@@ -49,7 +52,7 @@ void drawText(struct Display* display, struct DrawableText* dtext) {
     SDL_RenderCopy(display->rendr, dtext->message, NULL, dtext->rect);
 }
 
-void destroyDrawableText(struct Display* display, struct DrawableText* dtext) {
+void destroyDrawableText(struct DrawableText* dtext) {
     SDL_FreeSurface(dtext->surfaceMessage);
     SDL_DestroyTexture(dtext->message);
     TTF_CloseFont(dtext->font);

@@ -1,52 +1,51 @@
 #include <stdio.h>
-#include <stdlib.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
 
 #include "display.h"
 #include "game.h"
 
-int handleEvent(SDL_Event event, struct Rect* player);
+int handleEvent(struct Rect* player);
 
 int main() {
-    // LOGIC
+    // GAME BEGINS - CREATE
     int score = 0;
+    int exit = 0;
 
-    struct Point playerPos = {.x = 0, .y = 0};
-    struct Size playerSiz = {.w = 100, .h = 100};
-    struct Rect playerRect = {.pos = &playerPos, .siz = &playerSiz};
-
-    struct Point targetPos = {.x = 250, .y = 250};
-    struct Size targetSiz = {.w = 70, .h = 70};
-    struct Rect targetRect = {.pos = &targetPos, .siz = &targetSiz};
-
-    // DRAWING
     struct Display display;
     initializeDisplay(&display);
 
+    // Player data and image
     struct DrawableRect playerDrect = {
-        .rect = &playerRect,
+        .rect = &(struct Rect){
+            .pos = &(struct Point){ .x = 0, .y = 0 },
+            .siz = &(struct Size){ .w = 100, .h = 100 }
+        },
         .textr = IMG_LoadTexture(display.rendr, "player.png")
     };
+    // Target data and image
     struct DrawableRect targetDrect = {
-        .rect = &targetRect,
+        .rect = &(struct Rect){
+            .pos = &(struct Point){ .x = 250, .y = 250 },
+            .siz = &(struct Size){ .w = 100, .h = 100 }
+        },
         .textr = IMG_LoadTexture(display.rendr, "victim.png")
     };
 
+    // Score drawable
     struct DrawableText scoreDtext;
     char scoreText[11];
     SDL_Rect scoreTextRect = {0, 0, 200, 50};
     sprintf(scoreText, "Score: %d", score);
     initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
 
-    int exit = 0;
-    SDL_Event event;
+    // Game loop
     while(!exit) {
-        exit = handleEvent(event, &playerRect);
-        if(isColl(&playerRect, &targetRect)) {
-            randomPos(&targetRect);
+        // UPDATE
+        exit = handleEvent(playerDrect.rect);
+        if(isColl(playerDrect.rect, targetDrect.rect)) {
+            randomPos(targetDrect.rect);
             score = score + 1;
             destroyDrawableText(&display, &scoreDtext);
             sprintf(scoreText, "Score: %d", score);
@@ -63,18 +62,26 @@ int main() {
     	SDL_Delay(16);
     }
 
+    // GAME ENDS - DESTROY
     destroyDrawableText(&display, &scoreDtext);
     destroyDrawableRect(&playerDrect);
+    destroyDrawableRect(&targetDrect);
     destroyDisplay(&display);
     return 0;
 }
 
-int handleEvent(SDL_Event event, struct Rect* player) {
+int handleEvent(struct Rect* player) {
+    SDL_Event event;
     SDL_PollEvent(&event);
+
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
+
+    // Move Player
     if(currentKeyStates[SDL_SCANCODE_W]) { move(player, MOVE_UP, 5); }
     if(currentKeyStates[SDL_SCANCODE_A]) { move(player, MOVE_LEFT, 5); }
     if(currentKeyStates[SDL_SCANCODE_S]) { move(player, MOVE_DOWN, 5); }
     if(currentKeyStates[SDL_SCANCODE_D]) { move(player, MOVE_RIGHT, 5); }
-    return event.key.keysym.sym == SDLK_ESCAPE && event.type == SDL_KEYDOWN; // If escape is pressed; return 1
+
+    // Return status: If escape is pressed; return 1
+    return event.key.keysym.sym == SDLK_ESCAPE && event.type == SDL_KEYDOWN;
 }
