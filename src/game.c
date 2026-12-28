@@ -1,6 +1,9 @@
 #include "game.h"
 
+#include "display.h"
+
 #include <stdio.h>
+#include <stdlib.h>
 
 const struct Point MOVE_NONE = {.x=0, .y=0};
 const struct Point MOVE_UP = {.x=0, .y=-1};
@@ -36,4 +39,9 @@ void print(struct Rect rect) {
         "Rect{x=%d,y=%d,w=%d,h=%d}\n",
         rect.pos->x, rect.pos->y, rect.siz->w, rect.siz->h
     );
+}
+
+void randomPos(struct Rect* rect) {
+    rect->pos->x = rand() % (WINDOW_WIDTH-rect->siz->w);
+    rect->pos->y = rand() % (WINDOW_HEIGHT-rect->siz->h);
 }

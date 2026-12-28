@@ -2,6 +2,7 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
 
 #define WINDOW_TITLE "SDL Game"
 #define WINDOW_X 0
@@ -19,6 +20,15 @@ struct DrawableRect {
     SDL_Texture* textr;
 };
 
+struct DrawableText {
+    SDL_Surface* surfaceMessage;
+    SDL_Texture* message;
+    char* text;
+    SDL_Rect* rect;
+    TTF_Font* font;
+    SDL_Color color;
+};
+
 void draw(struct Display* display, struct DrawableRect* rect);
 
 void initializeDisplay(struct Display* display);
@@ -26,3 +36,9 @@ void initializeDisplay(struct Display* display);
 void destroyDisplay(struct Display* display);
 
 void destroyDrawableRect(struct DrawableRect* drect);
+
+void initDrawableText(struct Display* display, struct DrawableText* dtext, SDL_Rect* rect, char* text);
+
+void drawText(struct Display* display, struct DrawableText* dtext);
+
+void destroyDrawableText(struct Display* display, struct DrawableText* dtext);

@@ -36,3 +36,5 @@ void move(struct Rect* rect, struct Point direction, int steps);
 int isColl(struct Rect* rect1, struct Rect* rect2);
 
 void print(struct Rect rect);
+
+void randomPos(struct Rect* rect);
