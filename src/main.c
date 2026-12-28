@@ -3,6 +3,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
+#include "sound.h"
 #include "display.h"
 #include "game.h"
 
@@ -16,6 +17,11 @@ int main() {
 
     Display display;
     initializeDisplay(&display);
+
+    Sound sound;
+    initSound(&sound);
+
+    Mix_PlayMusic(sound.music_p, -1);
 
     // Player data and image
     DrawableRect playerDrect = {
@@ -50,6 +56,7 @@ int main() {
             active = 0;
             randomPos(targetDrect.rect_p);
             score = score + 1;
+            Mix_PlayChannel(-1, sfxScoreInc_p, 0);
             destroyDrawableText(&scoreDtext);
             sprintf(scoreText, "Score: %d", score);
             initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
@@ -66,6 +73,7 @@ int main() {
     }
 
     // GAME ENDS - DESTROY
+    quitSound(&sound);
     destroyDrawableText(&scoreDtext);
     destroyDrawableRect(&playerDrect);
     destroyDrawableRect(&targetDrect);
