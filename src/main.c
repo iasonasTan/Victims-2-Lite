@@ -6,12 +6,13 @@
 #include "display.h"
 #include "game.h"
 
-int handleEvent(Rect* player_p);
+int handleEvent(Rect* player_p, int* active_p);
 
 int main() {
     // GAME BEGINS - CREATE
     int score = 0;
     int exit = 0;
+    int active = 0;
 
     Display display;
     initializeDisplay(&display);
@@ -37,14 +38,16 @@ int main() {
     DrawableText scoreDtext;
     char scoreText[11];
     SDL_Rect scoreTextRect = {0, 0, 200, 50};
+
     sprintf(scoreText, "Score: %d", score);
     initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
 
     // Game loop
     while(!exit) {
         // UPDATE
-        exit = handleEvent(playerDrect.rect_p);
-        if(isColl(playerDrect.rect_p, targetDrect.rect_p)) {
+        exit = handleEvent(playerDrect.rect_p, &active);
+        if(isColl(playerDrect.rect_p, targetDrect.rect_p) && active) {
+            active = 0;
             randomPos(targetDrect.rect_p);
             score = score + 1;
             destroyDrawableText(&scoreDtext);
@@ -70,9 +73,13 @@ int main() {
     return 0;
 }
 
-int handleEvent(Rect* player_p) {
+int handleEvent(Rect* player_p, int* active_p) {
     SDL_Event event;
     SDL_PollEvent(&event);
+
+    if(event.key.keysym.sym == SDLK_SPACE) {
+        (*active_p) = (event.type == SDL_KEYDOWN);
+    }
 
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
 
