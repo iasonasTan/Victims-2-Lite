@@ -12,6 +12,7 @@ This version:
 4. Has less animations
 5. Has only modern graphics
 6. No mouse-based movement
+7. Only one bad and one good victim
 
 ## About game
 
