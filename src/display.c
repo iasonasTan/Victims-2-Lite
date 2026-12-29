@@ -1,12 +1,34 @@
 #include "display.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 
 #include "game.h"
 
+int WINDOW_WIDTH;
+int WINDOW_HEIGHT;
+
+static void loadWinProp(char* filename) {
+    FILE* file_p = fopen(filename, "r");
+    char line[12];
+
+    // The first line contains the width of the window
+    fgets(line, 12, file_p);
+    WINDOW_WIDTH = atoi(line);
+
+    // The first line contains the height of the window
+    fgets(line, 12, file_p);
+    WINDOW_HEIGHT = atoi(line);
+
+    fclose(file_p);
+}
+
 void initializeDisplay(Display* display_p) {
+    loadWinProp("winsiz.prop");
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_PNG);
     TTF_Init();

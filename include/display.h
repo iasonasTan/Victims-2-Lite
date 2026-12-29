@@ -9,8 +9,9 @@
 #define WINDOW_TITLE "Victims 2 Lite"
 #define WINDOW_X 0
 #define WINDOW_Y 0
-#define WINDOW_WIDTH 1000
-#define WINDOW_HEIGHT 800
+
+extern int WINDOW_WIDTH;
+extern int WINDOW_HEIGHT;
 
 typedef struct {
     SDL_Window* win_p;
