@@ -9,6 +9,15 @@ const Point MOVE_DOWN = {.x=0, .y=1};
 const Point MOVE_RIGHT = {.x=1, .y=0};
 const Point MOVE_LEFT = {.x=-1, .y=0};
 
+Point randomDirection() {
+    switch((int)(rand() % 4)) {
+        case 0: return MOVE_UP;    break;
+        case 1: return MOVE_DOWN;  break;
+        case 2: return MOVE_LEFT;  break;
+        case 3: return MOVE_RIGHT; break;
+    }
+}
+
 void move(Rect* rect_p, Point direction, int steps) {
     rect_p->pos_p->x += direction.x * steps;
     rect_p->pos_p->y += direction.y * steps;

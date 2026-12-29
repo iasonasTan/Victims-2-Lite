@@ -29,3 +29,5 @@ void print(Rect rect);
 void randomPos(Rect* rect_p);
 
 int isInWin(Rect* rect_p);
+
+Point randomDirection();
