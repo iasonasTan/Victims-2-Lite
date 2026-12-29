@@ -40,6 +40,15 @@ int main() {
         .textr_p = IMG_LoadTexture(display.rendr_p, "victim.png")
     };
     Point targetDirection = randomDirection();
+    // Bad target data and image
+    DrawableRect badTargetDrect = {
+        .rect_p = &(Rect){
+            .pos_p = &(Point){ .x = 350, .y = 350 },
+            .siz_p = &(Size){ .w = 100, .h = 100 }
+        },
+        .textr_p = IMG_LoadTexture(display.rendr_p, "bad_victim.png")
+    };
+    Point badTargetDirection = randomDirection();
 
     // Score drawable
     DrawableText scoreDtext;
@@ -55,6 +64,8 @@ int main() {
 
         // UPDATE
         exit = handleEvent(playerDrect.rect_p, &active);
+
+        // Update target
         move(targetDrect.rect_p, targetDirection, 3);
         if(!isInWin(targetDrect.rect_p)) {
             score = score - 1;
@@ -69,6 +80,20 @@ int main() {
             Mix_PlayChannel(-1, sfxScoreInc_p, 0);
         }
 
+        // Update bad target
+        move(badTargetDrect.rect_p, badTargetDirection, 3);
+        if(!isInWin(badTargetDrect.rect_p)) {
+            randomPos(badTargetDrect.rect_p);
+            badTargetDirection = randomDirection();
+        }
+        if(isColl(playerDrect.rect_p, badTargetDrect.rect_p) && active) {
+            active = 0;
+            randomPos(badTargetDrect.rect_p);
+            score = score - 1;
+            Mix_PlayChannel(-1, sfxScoreDec_p, 0);
+            targetDirection = randomDirection();
+        }
+
         // UPDATE GUI
         if(oldScore != score) {
             destroyDrawableText(&scoreDtext);
@@ -81,6 +106,7 @@ int main() {
         SDL_RenderCopy(display.rendr_p, display.backgr_p, NULL, NULL);
     	draw(&display, &playerDrect);
         draw(&display, &targetDrect);
+        draw(&display, &badTargetDrect);
         drawText(&display, &scoreDtext);
     	SDL_RenderPresent(display.rendr_p);
     	SDL_Delay(16);
@@ -88,6 +114,7 @@ int main() {
 
     // GAME ENDS - DESTROY
     quitSound(&sound);
+    destroyDrawableRect(&badTargetDrect);
     destroyDrawableText(&scoreDtext);
     destroyDrawableRect(&playerDrect);
     destroyDrawableRect(&targetDrect);
