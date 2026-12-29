@@ -7,6 +7,7 @@ typedef struct {
 } Sound;
 
 extern Mix_Chunk* sfxScoreInc_p;
+extern Mix_Chunk* sfxScoreDec_p;
 
 void initSound(Sound* sound_p);
 

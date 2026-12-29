@@ -39,6 +39,7 @@ int main() {
         },
         .textr_p = IMG_LoadTexture(display.rendr_p, "victim.png")
     };
+    Point targetDirection = randomDirection();
 
     // Score drawable
     DrawableText scoreDtext;
@@ -50,13 +51,26 @@ int main() {
 
     // Game loop
     while(!exit) {
+        const int oldScore = score;
+
         // UPDATE
         exit = handleEvent(playerDrect.rect_p, &active);
+        move(targetDrect.rect_p, targetDirection, 3);
+        if(!isInWin(targetDrect.rect_p)) {
+            score = score - 1;
+            randomPos(targetDrect.rect_p);
+            Mix_PlayChannel(-1, sfxScoreDec_p, 0);
+            targetDirection = randomDirection();
+        }
         if(isColl(playerDrect.rect_p, targetDrect.rect_p) && active) {
             active = 0;
             randomPos(targetDrect.rect_p);
             score = score + 1;
             Mix_PlayChannel(-1, sfxScoreInc_p, 0);
+        }
+
+        // UPDATE GUI
+        if(oldScore != score) {
             destroyDrawableText(&scoreDtext);
             sprintf(scoreText, "Score: %d", score);
             initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
