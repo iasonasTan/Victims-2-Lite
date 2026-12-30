@@ -49,6 +49,14 @@ int main() {
         .textr_p = IMG_LoadTexture(display.rendr_p, "bad_victim.png")
     };
     Point badTargetDirection = randomDirection();
+    // Enemy data and image
+    DrawableRect enemyDrect = {
+        .rect_p = &(Rect){
+            .pos_p = &(Point){ .x = 450, .y = 450 },
+            .siz_p = &(Size){ .w = 100, .h = 100 }
+        },
+        .textr_p = IMG_LoadTexture(display.rendr_p, "enemy.png")
+    };
 
     // Score drawable
     DrawableText scoreDtext;
@@ -66,7 +74,7 @@ int main() {
         exit = handleEvent(playerDrect.rect_p, &active);
 
         // Update target
-        move(targetDrect.rect_p, targetDirection, 3);
+        move(targetDrect.rect_p, targetDirection, 2);
         if(!isInWin(targetDrect.rect_p)) {
             score = score - 1;
             randomPos(targetDrect.rect_p);
@@ -81,7 +89,7 @@ int main() {
         }
 
         // Update bad target
-        move(badTargetDrect.rect_p, badTargetDirection, 3);
+        move(badTargetDrect.rect_p, badTargetDirection, 2);
         if(!isInWin(badTargetDrect.rect_p)) {
             randomPos(badTargetDrect.rect_p);
             badTargetDirection = randomDirection();
@@ -101,12 +109,29 @@ int main() {
             initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
         }
 
+        // Update enemy
+        const int ENEMY_SPEED = 1;
+        if(enemyDrect.rect_p->pos_p->x < playerDrect.rect_p->pos_p->x) {
+            move(enemyDrect.rect_p, MOVE_RIGHT, ENEMY_SPEED);
+        } else {
+            move(enemyDrect.rect_p, MOVE_LEFT, ENEMY_SPEED);
+        }
+        if(enemyDrect.rect_p->pos_p->y < playerDrect.rect_p->pos_p->y) {
+            move(enemyDrect.rect_p, MOVE_DOWN, ENEMY_SPEED);
+        } else {
+            move(enemyDrect.rect_p, MOVE_UP, ENEMY_SPEED);
+        }
+        if(isColl(enemyDrect.rect_p, playerDrect.rect_p)) {
+            exit = 1;
+        }
+
     	// RENDER
     	SDL_RenderClear(display.rendr_p);
         SDL_RenderCopy(display.rendr_p, display.backgr_p, NULL, NULL);
     	draw(&display, &playerDrect);
         draw(&display, &targetDrect);
         draw(&display, &badTargetDrect);
+        draw(&display, &enemyDrect);
         drawText(&display, &scoreDtext);
     	SDL_RenderPresent(display.rendr_p);
     	SDL_Delay(16);
@@ -114,6 +139,7 @@ int main() {
 
     // GAME ENDS - DESTROY
     quitSound(&sound);
+    destroyDrawableRect(&enemyDrect);
     destroyDrawableRect(&badTargetDrect);
     destroyDrawableText(&scoreDtext);
     destroyDrawableRect(&playerDrect);
