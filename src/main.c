@@ -151,7 +151,7 @@ int update() {
 
     // Update target
     move(targetDrect.rect_p, targetDirection, 2);
-    if(!isInWin(targetDrect.rect_p)) {
+    if(isOutOfWin(targetDrect.rect_p)) {
         score = score - 1;
         randomPos(targetDrect.rect_p);
         Mix_PlayChannel(-1, sfxScoreDec_p, 0);
@@ -166,7 +166,7 @@ int update() {
 
     // Update bad target
     move(badTargetDrect.rect_p, badTargetDirection, 2);
-    if(!isInWin(badTargetDrect.rect_p)) {
+    if(isOutOfWin(badTargetDrect.rect_p)) {
         randomPos(badTargetDrect.rect_p);
         badTargetDirection = randomDirection();
     }
@@ -214,8 +214,7 @@ int update() {
         }
         resetProjectileLocation();
     }
-    // TODO: Replace !isInWin() with isOutOfWin()
-    if(!isInWin(projectileDrect.rect_p)) {
+    if(isOutOfWin(projectileDrect.rect_p)) {
         resetProjectileLocation();
     }
 

@@ -56,10 +56,8 @@ void randomPos(Rect* rect_p) {
     rect_p->pos_p->y = rand() % (WINDOW_HEIGHT-rect_p->siz_p->h);
 }
 
-int isInWin(Rect* rect_p) {
+int isOutOfWin(Rect* rect_p) {
     return
-        rect_p->pos_p->x > 0 &&
-        rect_p->pos_p->y > 0 &&
-        rect_p->pos_p->x + rect_p->siz_p->w < WINDOW_WIDTH &&
-        rect_p->pos_p->y + rect_p->siz_p->h < WINDOW_HEIGHT;
+        rect_p->pos_p->x > WINDOW_WIDTH  || rect_p->pos_p->x + rect_p->siz_p->w < 0 ||
+        rect_p->pos_p->y > WINDOW_HEIGHT || rect_p->pos_p->y + rect_p->siz_p->h < 0;
 }
