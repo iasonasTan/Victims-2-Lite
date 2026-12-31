@@ -34,11 +34,16 @@ DrawableRect projectileDrect;
 int score = 0;
 int active = 0;
 int playerHp = 4;
+int gameOver = 0;
 
 // Score drawable
 DrawableText scoreDtext;
 char scoreText[11];
 SDL_Rect scoreTextRect = {0, 0, 200, 50};
+
+DrawableText gameOverDtext;
+char gameOverText[11] = "Game Over!";
+SDL_Rect gameOverTextRect;
 
 Display display;
 Sound sound;
@@ -94,12 +99,15 @@ int main() {
     sprintf(scoreText, "Score: %d", score);
     initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
 
+    int w = WINDOW_WIDTH/3;
+    int h = WINDOW_HEIGHT/6;
+    gameOverTextRect = (SDL_Rect){WINDOW_WIDTH/2-w/2, WINDOW_HEIGHT/2-h/2, w, h};
+    initDrawableText(&display, &gameOverDtext, &gameOverTextRect, gameOverText);
+
     // Game loop
     while(!exit) {
         exit = update();
-
     	render();
-
     	SDL_Delay(16);
     }
 
@@ -148,6 +156,10 @@ int update() {
 
     // UPDATE
     int exit = handleEvent();
+
+    if(gameOver) {
+        return exit;
+    }
 
     // Update target
     move(targetDrect.rect_p, targetDirection, 2);
@@ -198,8 +210,7 @@ int update() {
         move(enemyDrect.rect_p, MOVE_UP, ENEMY_SPEED);
     }
     if(isColl(enemyDrect.rect_p, playerDrect.rect_p)) {
-        exit = 1;
-        // TODO: Make a Game Over screen
+        gameOver = 1;
     }
 
     // Update projectile
@@ -209,8 +220,7 @@ int update() {
     if(isColl(projectileDrect.rect_p, playerDrect.rect_p)) {
         playerHp = playerHp - 1;
         if(playerHp <= 0) {
-            exit = 1;
-            // TODO: Make a Game Over screen
+            gameOver = 1;
         }
         resetProjectileLocation();
     }
@@ -224,12 +234,16 @@ int update() {
 void render() {
     SDL_RenderClear(display.rendr_p);
     SDL_RenderCopy(display.rendr_p, display.backgr_p, NULL, NULL);
-   	draw(&display, &playerDrect);
-    draw(&display, &targetDrect);
-    draw(&display, &badTargetDrect);
-    draw(&display, &enemyDrect);
-    draw(&display, &projectileDrect);
-    drawText(&display, &scoreDtext);
+    if(!gameOver) {
+       	draw(&display, &playerDrect);
+        draw(&display, &targetDrect);
+        draw(&display, &badTargetDrect);
+        draw(&display, &enemyDrect);
+        draw(&display, &projectileDrect);
+        drawText(&display, &scoreDtext);
+    } else {
+        drawText(&display, &gameOverDtext);
+    }
    	SDL_RenderPresent(display.rendr_p);
 }
 
@@ -239,6 +253,7 @@ void destroy() {
     destroyDrawableRect(&projectileDrect);
     destroyDrawableRect(&badTargetDrect);
     destroyDrawableText(&scoreDtext);
+    destroyDrawableText(&gameOverDtext);
     destroyDrawableRect(&playerDrect);
     destroyDrawableRect(&targetDrect);
     destroyDisplay(&display);
