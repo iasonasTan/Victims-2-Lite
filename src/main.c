@@ -35,7 +35,7 @@ DrawableRect projectileDrect;
 
 int score = 0;
 int active = 0;
-int playerHp = 4;
+int playerHp = 3;
 int gameOver = 0;
 
 // Score drawable
