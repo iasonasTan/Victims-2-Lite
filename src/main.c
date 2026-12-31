@@ -16,6 +16,8 @@ void resetProjectileLocation();
 void render();
 int update();
 void destroy();
+int isInValidQuadrant(DrawableRect* target_p, Point targetDirection);
+void resetTargetPos(DrawableRect* target_p, Point targetDirection);
 
 Point projectileVerticalDirection;
 Point projectileHorizontalDirection;
@@ -96,8 +98,6 @@ int main() {
     while(!exit) {
         exit = update();
 
-        // TODO: Make victim NOT spawn too close to the side of the window
-
     	render();
 
     	SDL_Delay(16);
@@ -153,29 +153,29 @@ int update() {
     move(targetDrect.rect_p, targetDirection, 2);
     if(isOutOfWin(targetDrect.rect_p)) {
         score = score - 1;
-        randomPos(targetDrect.rect_p);
-        Mix_PlayChannel(-1, sfxScoreDec_p, 0);
         targetDirection = randomDirection();
+        resetTargetPos(&targetDrect, targetDirection);
+        Mix_PlayChannel(-1, sfxScoreDec_p, 0);
     }
     if(isColl(playerDrect.rect_p, targetDrect.rect_p) && active) {
         active = 0;
-        randomPos(targetDrect.rect_p);
         score = score + 1;
+        resetTargetPos(&targetDrect, targetDirection);
         Mix_PlayChannel(-1, sfxScoreInc_p, 0);
     }
 
     // Update bad target
     move(badTargetDrect.rect_p, badTargetDirection, 2);
     if(isOutOfWin(badTargetDrect.rect_p)) {
-        randomPos(badTargetDrect.rect_p);
         badTargetDirection = randomDirection();
+        resetTargetPos(&badTargetDrect, badTargetDirection);
     }
     if(isColl(playerDrect.rect_p, badTargetDrect.rect_p) && active) {
         active = 0;
-        randomPos(badTargetDrect.rect_p);
         score = score - 1;
-        Mix_PlayChannel(-1, sfxScoreDec_p, 0);
         targetDirection = randomDirection();
+        resetTargetPos(&badTargetDrect, badTargetDirection);
+        Mix_PlayChannel(-1, sfxScoreDec_p, 0);
     }
 
     // UPDATE GUI
@@ -242,4 +242,18 @@ void destroy() {
     destroyDrawableRect(&playerDrect);
     destroyDrawableRect(&targetDrect);
     destroyDisplay(&display);
+}
+
+void resetTargetPos(DrawableRect* target_p, Point targetDirection) {
+    do {
+        randomPos(target_p->rect_p);
+    } while(!isInValidQuadrant(target_p, targetDirection));
+}
+
+int isInValidQuadrant(DrawableRect* target_p, Point targetDirection) {
+    return
+        target_p->rect_p->pos_p->x < WINDOW_WIDTH /2 && targetDirection.x ==  1 ||
+        target_p->rect_p->pos_p->x > WINDOW_WIDTH /2 && targetDirection.x == -1 ||
+        target_p->rect_p->pos_p->y < WINDOW_HEIGHT/2 && targetDirection.y ==  1 ||
+        target_p->rect_p->pos_p->y > WINDOW_HEIGHT/2 && targetDirection.y == -1 ;
 }
