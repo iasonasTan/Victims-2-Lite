@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -51,6 +53,7 @@ Sound sound;
 int main() {
     // GAME BEGINS - CREATE
     int exit = 0;
+    srand(time(NULL));
 
     initializeDisplay(&display);
 
