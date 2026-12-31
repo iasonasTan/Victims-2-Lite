@@ -38,11 +38,13 @@ int isColl(Rect* rect1_p, Rect* rect2_p) {
     const int r2h = rect2_p->siz_p->h;
 
     int collh =
-        (r2x+r2w > r1x && r2x+r2w < r1x+r1w) ||
-        (r1x+r1w > r2x && r1x+r1w < r2x+r2w);
+        (r1x + r1w > r2x) &&
+        (r2x + r2w > r1x);
+
     int collv =
-        (r2y+r2h > r1y && r2y+r2h < r1y+r1h) ||
-        (r1y+r1h > r2y && r1y+r1h < r2y+r2h);
+        (r1y + r1h > r2y) &&
+        (r2y + r2h > r1y);
+
     return collh && collv;
 }
 
