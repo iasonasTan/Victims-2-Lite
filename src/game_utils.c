@@ -14,10 +14,10 @@ void resetTargetPos(DrawableRect* target_p, Point targetDirection) {
 
 int isInValidQuadrant(DrawableRect* target_p, Point targetDirection) {
     return
-        target_p->rect_p->pos_p->x < WINDOW_WIDTH /2 && targetDirection.x ==  1 ||
-        target_p->rect_p->pos_p->x > WINDOW_WIDTH /2 && targetDirection.x == -1 ||
-        target_p->rect_p->pos_p->y < WINDOW_HEIGHT/2 && targetDirection.y ==  1 ||
-        target_p->rect_p->pos_p->y > WINDOW_HEIGHT/2 && targetDirection.y == -1 ;
+        (target_p->rect_p->pos_p->x < WINDOW_WIDTH /2 && targetDirection.x ==  1) ||
+        (target_p->rect_p->pos_p->x > WINDOW_WIDTH /2 && targetDirection.x == -1) ||
+        (target_p->rect_p->pos_p->y < WINDOW_HEIGHT/2 && targetDirection.y ==  1) ||
+        (target_p->rect_p->pos_p->y > WINDOW_HEIGHT/2 && targetDirection.y == -1) ;
 }
 
 Point getProjectileDirection(int direction, DrawableRect* projectileDrect_p, DrawableRect* playerDrect_p) {
@@ -26,6 +26,7 @@ Point getProjectileDirection(int direction, DrawableRect* projectileDrect_p, Dra
     } else if (direction == PROJECTILE_DIRECTION_VERTICAL) {
         return projectileDrect_p->rect_p->pos_p->y < playerDrect_p->rect_p->pos_p->y ? MOVE_DOWN : MOVE_UP;
     }
+    return (Point){0, 0};
 }
 
 void resetProjectileLocation(Point* projHorDir_p, Point* projVerDir_p, DrawableRect* projectileDrect_p, DrawableRect* enemyDrect_p, DrawableRect* playerDrect_p) {

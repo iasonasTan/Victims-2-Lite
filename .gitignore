@@ -3,3 +3,7 @@ Game.zip
 TODO.md
 Victims2-Lite.zip
 nomusic.sh
+bin/
+obj/
+SDL_Game.depend
+SDL_Game.layout

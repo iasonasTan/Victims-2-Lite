@@ -16,6 +16,7 @@ Point randomDirection() {
         case 2: return MOVE_LEFT;  break;
         case 3: return MOVE_RIGHT; break;
     }
+    return (Point){0, 0};
 }
 
 void move(Rect* rect_p, Point direction, int steps) {

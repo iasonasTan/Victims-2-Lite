@@ -96,9 +96,9 @@ void draw(Display* display_p, DrawableRect* drect_p) {
 }
 
 void destroyDrect(DrawableRect* drect_p) {
+    SDL_DestroyTexture(drect_p->textr_p);
     free(drect_p->rect_p->pos_p);
     free(drect_p->rect_p->siz_p);
     free(drect_p->rect_p);
     free(drect_p);
-    SDL_DestroyTexture(drect_p->textr_p);
 }
