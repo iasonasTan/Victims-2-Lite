@@ -128,10 +128,15 @@ int main() {
 
 int handleEvent() {
     SDL_Event event;
-    SDL_PollEvent(&event);
-
-    if(event.key.keysym.sym == SDLK_SPACE) {
-        active = (event.type == SDL_KEYDOWN);
+    while(SDL_PollEvent(&event)) {
+        if(event.type == SDL_KEYDOWN) {
+            active = (event.key.keysym.sym == SDLK_SPACE);
+            if(event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+                return 1;
+            }
+        } else if(event.type == SDL_WINDOWEVENT_CLOSE || event.type == SDL_QUIT) {
+            return 1;
+        }
     }
 
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
@@ -143,7 +148,7 @@ int handleEvent() {
     if(currentKeyStates[SDL_SCANCODE_D]) { move(playerDrect.rect_p, MOVE_RIGHT, 5); }
 
     // Return status: If escape is pressed; return 1
-    return event.key.keysym.sym == SDLK_ESCAPE && event.type == SDL_KEYDOWN;
+    return 0;
 }
 
 Point getProjectileDirection(int direction) {
