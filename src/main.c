@@ -20,6 +20,7 @@ int update();
 void destroy();
 int isInValidQuadrant(DrawableRect* target_p, Point targetDirection);
 void resetTargetPos(DrawableRect* target_p, Point targetDirection);
+void gameOver();
 
 Point projectileVerticalDirection;
 Point projectileHorizontalDirection;
@@ -36,7 +37,7 @@ DrawableRect projectileDrect;
 int score = 0;
 int active = 0;
 int playerHp = 3;
-int gameOver = 0;
+int isGameOver = 0;
 
 // Score drawable
 DrawableText scoreDtext;
@@ -44,8 +45,12 @@ char scoreText[11];
 SDL_Rect scoreTextRect = {0, 0, 200, 50};
 
 DrawableText gameOverDtext;
-char gameOverText[11] = "Game Over!";
+char gameOverText[22];
 SDL_Rect gameOverTextRect;
+
+DrawableText gameOverDtext2;
+char gameOverText2[] = "Press escape.";
+SDL_Rect gameOverText2Rect;
 
 Display display;
 Sound sound;
@@ -102,10 +107,12 @@ int main() {
     sprintf(scoreText, "Score: %d", score);
     initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
 
-    int w = WINDOW_WIDTH/3;
+    int w = WINDOW_WIDTH/2;
     int h = WINDOW_HEIGHT/6;
     gameOverTextRect = (SDL_Rect){WINDOW_WIDTH/2-w/2, WINDOW_HEIGHT/2-h/2, w, h};
-    initDrawableText(&display, &gameOverDtext, &gameOverTextRect, gameOverText);
+
+    gameOverText2Rect = (SDL_Rect){gameOverTextRect.x, gameOverTextRect.y+gameOverTextRect.h, w, h};
+    initDrawableText(&display, &gameOverDtext2, &gameOverText2Rect, gameOverText2);
 
     // Game loop
     while(!exit) {
@@ -160,7 +167,7 @@ int update() {
     // UPDATE
     int exit = handleEvent();
 
-    if(gameOver) {
+    if(isGameOver) {
         return exit;
     }
 
@@ -213,7 +220,7 @@ int update() {
         move(enemyDrect.rect_p, MOVE_UP, ENEMY_SPEED);
     }
     if(isColl(enemyDrect.rect_p, playerDrect.rect_p)) {
-        gameOver = 1;
+        gameOver();
     }
 
     // Update projectile
@@ -223,7 +230,7 @@ int update() {
     if(isColl(projectileDrect.rect_p, playerDrect.rect_p)) {
         playerHp = playerHp - 1;
         if(playerHp <= 0) {
-            gameOver = 1;
+            gameOver();
         }
         resetProjectileLocation();
     }
@@ -237,7 +244,7 @@ int update() {
 void render() {
     SDL_RenderClear(display.rendr_p);
     SDL_RenderCopy(display.rendr_p, display.backgr_p, NULL, NULL);
-    if(!gameOver) {
+    if(!isGameOver) {
        	draw(&display, &playerDrect);
         draw(&display, &targetDrect);
         draw(&display, &badTargetDrect);
@@ -246,6 +253,7 @@ void render() {
         drawText(&display, &scoreDtext);
     } else {
         drawText(&display, &gameOverDtext);
+        drawText(&display, &gameOverDtext2);
     }
    	SDL_RenderPresent(display.rendr_p);
 }
@@ -274,4 +282,10 @@ int isInValidQuadrant(DrawableRect* target_p, Point targetDirection) {
         target_p->rect_p->pos_p->x > WINDOW_WIDTH /2 && targetDirection.x == -1 ||
         target_p->rect_p->pos_p->y < WINDOW_HEIGHT/2 && targetDirection.y ==  1 ||
         target_p->rect_p->pos_p->y > WINDOW_HEIGHT/2 && targetDirection.y == -1 ;
+}
+
+void gameOver() {
+    isGameOver = 1;
+    sprintf(gameOverText, "Game Over! Score: %d", score);
+    initDrawableText(&display, &gameOverDtext, &gameOverTextRect, gameOverText);
 }
