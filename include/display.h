@@ -36,8 +36,9 @@ typedef struct {
 void initializeDisplay(Display* display_p);
 void destroyDisplay(Display* display_p);
 
+DrawableRect* createDrect(Display* display_p, char* textrpath, int x, int y, int w, int h);
 void draw(Display* display_p, DrawableRect* rect_p);
-void destroyDrawableRect(DrawableRect* drect_p);
+void destroyDrect(DrawableRect* drect_p);
 
 void initDrawableText(Display* display_p, DrawableText* dtext_p, SDL_Rect* rect_p, char* text);
 void drawText(Display* display_p, DrawableText* dtext_p);

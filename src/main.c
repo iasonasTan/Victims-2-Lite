@@ -28,11 +28,11 @@ Point projectileHorizontalDirection;
 Point targetDirection;
 Point badTargetDirection;
 
-DrawableRect playerDrect;
-DrawableRect targetDrect;
-DrawableRect badTargetDrect;
-DrawableRect enemyDrect;
-DrawableRect projectileDrect;
+DrawableRect* playerDrect_p;
+DrawableRect* targetDrect_p;
+DrawableRect* badTargetDrect_p;
+DrawableRect* enemyDrect_p;
+DrawableRect* projectileDrect_p;
 
 int score = 0;
 int active = 0;
@@ -62,43 +62,13 @@ int main() {
 
     initializeDisplay(&display);
 
-    playerDrect = (DrawableRect){
-        .rect_p = &(Rect){
-            .pos_p = &(Point){ .x = 0, .y = 0 },
-            .siz_p = &(Size){ .w = 100, .h = 100 }
-        },
-        .textr_p = IMG_LoadTexture(display.rendr_p, "player.png")
-    };
-    targetDrect = (DrawableRect){
-        .rect_p = &(Rect){
-            .pos_p = &(Point){ .x = 250, .y = 250 },
-            .siz_p = &(Size){ .w = 100, .h = 100 }
-        },
-        .textr_p = IMG_LoadTexture(display.rendr_p, "victim.png")
-    };
+    playerDrect_p = createDrect(&display, "player.png", 0, 0, 100, 100);
+    targetDrect_p = createDrect(&display, "victim.png", 250, 250, 100, 100);
     targetDirection = randomDirection();
-    badTargetDrect = (DrawableRect){
-        .rect_p = &(Rect){
-            .pos_p = &(Point){ .x = 350, .y = 350 },
-            .siz_p = &(Size){ .w = 100, .h = 100 }
-        },
-        .textr_p = IMG_LoadTexture(display.rendr_p, "bad_victim.png")
-    };
+    badTargetDrect_p = createDrect(&display, "bad_victim.png", 350, 350, 100, 100);
     badTargetDirection = randomDirection();
-    enemyDrect = (DrawableRect){
-        .rect_p = &(Rect){
-            .pos_p = &(Point){ .x = 450, .y = 450 },
-            .siz_p = &(Size){ .w = 100, .h = 100 }
-        },
-        .textr_p = IMG_LoadTexture(display.rendr_p, "enemy.png")
-    };
-    projectileDrect = (DrawableRect){
-        .rect_p = &(Rect){
-            .pos_p = &(Point){ .x = 450, .y = 450 },
-            .siz_p = &(Size){ .w = 35, .h = 35 }
-        },
-        .textr_p = IMG_LoadTexture(display.rendr_p, "projectile.png")
-    };
+    enemyDrect_p = createDrect(&display, "enemy.png", 450, 450, 100, 100);
+    projectileDrect_p = createDrect(&display, "projectile.png", 450, 450, 35, 35);
     resetProjectileLocation();
 
     initSound(&sound);
@@ -142,10 +112,10 @@ int handleEvent() {
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
 
     // Move Player
-    if(currentKeyStates[SDL_SCANCODE_W]) { move(playerDrect.rect_p, MOVE_UP, 5); }
-    if(currentKeyStates[SDL_SCANCODE_A]) { move(playerDrect.rect_p, MOVE_LEFT, 5); }
-    if(currentKeyStates[SDL_SCANCODE_S]) { move(playerDrect.rect_p, MOVE_DOWN, 5); }
-    if(currentKeyStates[SDL_SCANCODE_D]) { move(playerDrect.rect_p, MOVE_RIGHT, 5); }
+    if(currentKeyStates[SDL_SCANCODE_W]) { move(playerDrect_p->rect_p, MOVE_UP, 5); }
+    if(currentKeyStates[SDL_SCANCODE_A]) { move(playerDrect_p->rect_p, MOVE_LEFT, 5); }
+    if(currentKeyStates[SDL_SCANCODE_S]) { move(playerDrect_p->rect_p, MOVE_DOWN, 5); }
+    if(currentKeyStates[SDL_SCANCODE_D]) { move(playerDrect_p->rect_p, MOVE_RIGHT, 5); }
 
     // Return status: If escape is pressed; return 1
     return 0;
@@ -153,15 +123,15 @@ int handleEvent() {
 
 Point getProjectileDirection(int direction) {
     if(direction == PROJECTILE_DIRECTION_HORIZONTAL) {
-        return projectileDrect.rect_p->pos_p->x < playerDrect.rect_p->pos_p->x ? MOVE_RIGHT : MOVE_LEFT;
+        return projectileDrect_p->rect_p->pos_p->x < playerDrect_p->rect_p->pos_p->x ? MOVE_RIGHT : MOVE_LEFT;
     } else if (direction == PROJECTILE_DIRECTION_VERTICAL) {
-        return projectileDrect.rect_p->pos_p->y < playerDrect.rect_p->pos_p->y ? MOVE_DOWN : MOVE_UP;
+        return projectileDrect_p->rect_p->pos_p->y < playerDrect_p->rect_p->pos_p->y ? MOVE_DOWN : MOVE_UP;
     }
 }
 
 void resetProjectileLocation() {
-    projectileDrect.rect_p->pos_p->x = enemyDrect.rect_p->pos_p->x;
-    projectileDrect.rect_p->pos_p->y = enemyDrect.rect_p->pos_p->y;
+    projectileDrect_p->rect_p->pos_p->x = enemyDrect_p->rect_p->pos_p->x;
+    projectileDrect_p->rect_p->pos_p->y = enemyDrect_p->rect_p->pos_p->y;
     projectileHorizontalDirection = getProjectileDirection(PROJECTILE_DIRECTION_HORIZONTAL);
     projectileVerticalDirection = getProjectileDirection(PROJECTILE_DIRECTION_VERTICAL);
 }
@@ -177,31 +147,31 @@ int update() {
     }
 
     // Update target
-    move(targetDrect.rect_p, targetDirection, 2);
-    if(isOutOfWin(targetDrect.rect_p)) {
+    move(targetDrect_p->rect_p, targetDirection, 2);
+    if(isOutOfWin(targetDrect_p->rect_p)) {
         score = score - 1;
         targetDirection = randomDirection();
-        resetTargetPos(&targetDrect, targetDirection);
+        resetTargetPos(targetDrect_p, targetDirection);
         Mix_PlayChannel(-1, sfxScoreDec_p, 0);
     }
-    if(isColl(playerDrect.rect_p, targetDrect.rect_p) && active) {
+    if(isColl(playerDrect_p->rect_p, targetDrect_p->rect_p) && active) {
         active = 0;
         score = score + 1;
-        resetTargetPos(&targetDrect, targetDirection);
+        resetTargetPos(targetDrect_p, targetDirection);
         Mix_PlayChannel(-1, sfxScoreInc_p, 0);
     }
 
     // Update bad target
-    move(badTargetDrect.rect_p, badTargetDirection, 2);
-    if(isOutOfWin(badTargetDrect.rect_p)) {
+    move(badTargetDrect_p->rect_p, badTargetDirection, 2);
+    if(isOutOfWin(badTargetDrect_p->rect_p)) {
         badTargetDirection = randomDirection();
-        resetTargetPos(&badTargetDrect, badTargetDirection);
+        resetTargetPos(badTargetDrect_p, badTargetDirection);
     }
-    if(isColl(playerDrect.rect_p, badTargetDrect.rect_p) && active) {
+    if(isColl(playerDrect_p->rect_p, badTargetDrect_p->rect_p) && active) {
         active = 0;
         score = score - 1;
         targetDirection = randomDirection();
-        resetTargetPos(&badTargetDrect, badTargetDirection);
+        resetTargetPos(badTargetDrect_p, badTargetDirection);
         Mix_PlayChannel(-1, sfxScoreDec_p, 0);
     }
 
@@ -214,32 +184,32 @@ int update() {
 
     // Update enemy
     const int ENEMY_SPEED = 1;
-    if(enemyDrect.rect_p->pos_p->x < playerDrect.rect_p->pos_p->x) {
-        move(enemyDrect.rect_p, MOVE_RIGHT, ENEMY_SPEED);
+    if(enemyDrect_p->rect_p->pos_p->x < playerDrect_p->rect_p->pos_p->x) {
+        move(enemyDrect_p->rect_p, MOVE_RIGHT, ENEMY_SPEED);
     } else {
-        move(enemyDrect.rect_p, MOVE_LEFT, ENEMY_SPEED);
+        move(enemyDrect_p->rect_p, MOVE_LEFT, ENEMY_SPEED);
     }
-    if(enemyDrect.rect_p->pos_p->y < playerDrect.rect_p->pos_p->y) {
-        move(enemyDrect.rect_p, MOVE_DOWN, ENEMY_SPEED);
+    if(enemyDrect_p->rect_p->pos_p->y < playerDrect_p->rect_p->pos_p->y) {
+        move(enemyDrect_p->rect_p, MOVE_DOWN, ENEMY_SPEED);
     } else {
-        move(enemyDrect.rect_p, MOVE_UP, ENEMY_SPEED);
+        move(enemyDrect_p->rect_p, MOVE_UP, ENEMY_SPEED);
     }
-    if(isColl(enemyDrect.rect_p, playerDrect.rect_p)) {
+    if(isColl(enemyDrect_p->rect_p, playerDrect_p->rect_p)) {
         gameOver();
     }
 
     // Update projectile
     const int PROJECTILE_SPEED = 2;
-    move(projectileDrect.rect_p, projectileHorizontalDirection, PROJECTILE_SPEED);
-    move(projectileDrect.rect_p, projectileVerticalDirection, PROJECTILE_SPEED);
-    if(isColl(projectileDrect.rect_p, playerDrect.rect_p)) {
+    move(projectileDrect_p->rect_p, projectileHorizontalDirection, PROJECTILE_SPEED);
+    move(projectileDrect_p->rect_p, projectileVerticalDirection, PROJECTILE_SPEED);
+    if(isColl(projectileDrect_p->rect_p, playerDrect_p->rect_p)) {
         playerHp = playerHp - 1;
         if(playerHp <= 0) {
             gameOver();
         }
         resetProjectileLocation();
     }
-    if(isOutOfWin(projectileDrect.rect_p)) {
+    if(isOutOfWin(projectileDrect_p->rect_p)) {
         resetProjectileLocation();
     }
 
@@ -250,11 +220,11 @@ void render() {
     SDL_RenderClear(display.rendr_p);
     SDL_RenderCopy(display.rendr_p, display.backgr_p, NULL, NULL);
     if(!isGameOver) {
-       	draw(&display, &playerDrect);
-        draw(&display, &targetDrect);
-        draw(&display, &badTargetDrect);
-        draw(&display, &enemyDrect);
-        draw(&display, &projectileDrect);
+       	draw(&display, playerDrect_p);
+        draw(&display, targetDrect_p);
+        draw(&display, badTargetDrect_p);
+        draw(&display, enemyDrect_p);
+        draw(&display, projectileDrect_p);
         drawText(&display, &scoreDtext);
     } else {
         drawText(&display, &gameOverDtext);
@@ -265,13 +235,13 @@ void render() {
 
 void destroy() {
     quitSound(&sound);
-    destroyDrawableRect(&enemyDrect);
-    destroyDrawableRect(&projectileDrect);
-    destroyDrawableRect(&badTargetDrect);
+    destroyDrect(enemyDrect_p);
+    destroyDrect(projectileDrect_p);
+    destroyDrect(badTargetDrect_p);
     destroyDrawableText(&scoreDtext);
     destroyDrawableText(&gameOverDtext);
-    destroyDrawableRect(&playerDrect);
-    destroyDrawableRect(&targetDrect);
+    destroyDrect(playerDrect_p);
+    destroyDrect(targetDrect_p);
     destroyDisplay(&display);
 }
 

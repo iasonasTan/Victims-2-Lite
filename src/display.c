@@ -47,20 +47,6 @@ void destroyDisplay(Display* display_p) {
     TTF_Quit();
 }
 
-void draw(Display* display_p, DrawableRect* drect_p) {
-    const SDL_Rect sdlrect = {
-        .x=drect_p->rect_p->pos_p->x,
-        .y=drect_p->rect_p->pos_p->y,
-        .w=drect_p->rect_p->siz_p->w,
-        .h=drect_p->rect_p->siz_p->h
-    };
-    SDL_RenderCopy(display_p->rendr_p, drect_p->textr_p, NULL, &sdlrect);
-}
-
-void destroyDrawableRect(DrawableRect* drect_p) {
-    SDL_DestroyTexture(drect_p->textr_p);
-}
-
 void initDrawableText(Display* display_p, DrawableText* dtext_p, SDL_Rect* rect_p, char* text) {
     dtext_p->font_p = TTF_OpenFont("noto_serif_display_light.ttf", 24);
     dtext_p->text_p = text;
@@ -78,4 +64,41 @@ void destroyDrawableText(DrawableText* dtext_p) {
     SDL_FreeSurface(dtext_p->surfaceMessage_p);
     SDL_DestroyTexture(dtext_p->message_p);
     TTF_CloseFont(dtext_p->font_p);
+}
+
+DrawableRect* createDrect(Display* display_p, char* textrpath, int x, int y, int w, int h) {
+    DrawableRect* drect_p = malloc(sizeof(*drect_p));
+    Rect* rect_p = malloc(sizeof(*rect_p));
+    Point* pos_p = malloc(sizeof(*pos_p));
+    Size* siz_p = malloc(sizeof(*siz_p));
+    SDL_Texture* textr_p = IMG_LoadTexture(display_p->rendr_p, textrpath);
+
+    drect_p->rect_p = rect_p;
+    rect_p->pos_p = pos_p;
+    rect_p->siz_p = siz_p;
+    pos_p->x = x;
+    pos_p->y = y;
+    siz_p->w = w;
+    siz_p->h = h;
+    drect_p->textr_p = textr_p;
+
+    return drect_p;
+}
+
+void draw(Display* display_p, DrawableRect* drect_p) {
+    const SDL_Rect sdlrect = {
+        .x=drect_p->rect_p->pos_p->x,
+        .y=drect_p->rect_p->pos_p->y,
+        .w=drect_p->rect_p->siz_p->w,
+        .h=drect_p->rect_p->siz_p->h
+    };
+    SDL_RenderCopy(display_p->rendr_p, drect_p->textr_p, NULL, &sdlrect);
+}
+
+void destroyDrect(DrawableRect* drect_p) {
+    free(drect_p->rect_p->pos_p);
+    free(drect_p->rect_p->siz_p);
+    free(drect_p->rect_p);
+    free(drect_p);
+    SDL_DestroyTexture(drect_p->textr_p);
 }
