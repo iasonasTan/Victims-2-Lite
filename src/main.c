@@ -120,13 +120,48 @@ int main() {
 }
 
 int handleEvent() {
+    int escapeState = 0;
     SDL_Event event;
-    SDL_PollEvent(&event);
+    while(SDL_PollEvent(&event))
+    {
+        switch(event.type)
+        {
+            case SDL_QUIT:
+            {
+                return (1);
+                break;
+            }
+            case SDL_KEYDOWN:
+            {
+                if(event.key.keysym.sym == SDLK_SPACE) 
+                {   
+                    active = 1;
+                }
+                if(event.key.keysym.sym == SDLK_ESCAPE) 
+                {   
+                    escapeState = 1;
+                }
 
-    if(event.key.keysym.sym == SDLK_SPACE) {
-        active = (event.type == SDL_KEYDOWN);
+                break;
+            }
+            case SDL_KEYUP:
+            {
+                if(event.key.keysym.sym == SDLK_SPACE) 
+                {   
+                    active = 0;
+                    printf("space key is up\n");
+                }
+                if(event.key.keysym.sym == SDLK_ESCAPE) 
+                {   
+                    escapeState = 0;
+                }
+
+                break;
+
+            }
+
+        }
     }
-
     const Uint8* currentKeyStates = SDL_GetKeyboardState(NULL);
 
     // Move Player
@@ -135,8 +170,8 @@ int handleEvent() {
     if(currentKeyStates[SDL_SCANCODE_S]) { move(playerDrect.rect_p, MOVE_DOWN, 5); }
     if(currentKeyStates[SDL_SCANCODE_D]) { move(playerDrect.rect_p, MOVE_RIGHT, 5); }
 
-    // Return status: If escape is pressed; return 1
-    return event.key.keysym.sym == SDLK_ESCAPE && event.type == SDL_KEYDOWN;
+    
+    return (escapeState);
 }
 
 Point getProjectileDirection(int direction) {
@@ -159,6 +194,7 @@ int update() {
 
     // UPDATE
     int exit = handleEvent();
+    //printf("exit value%d\n", exit);
 
     if(gameOver) {
         return exit;
