@@ -8,23 +8,16 @@
 #include "sound.h"
 #include "display.h"
 #include "game.h"
-
-const int PROJECTILE_DIRECTION_HORIZONTAL = 1;
-const int PROJECTILE_DIRECTION_VERTICAL = 2;
+#include "game_utils.h"
 
 int handleEvent();
-Point getProjectileDirection(int direction);
-void resetProjectileLocation();
 void render();
 int update();
 void destroy();
-int isInValidQuadrant(DrawableRect* target_p, Point targetDirection);
-void resetTargetPos(DrawableRect* target_p, Point targetDirection);
 void gameOver();
 
 Point projectileVerticalDirection;
 Point projectileHorizontalDirection;
-
 Point targetDirection;
 Point badTargetDirection;
 
@@ -69,7 +62,7 @@ int main() {
     badTargetDirection = randomDirection();
     enemyDrect_p = createDrect(&display, "enemy.png", 450, 450, 100, 100);
     projectileDrect_p = createDrect(&display, "projectile.png", 450, 450, 35, 35);
-    resetProjectileLocation();
+    resetProjectileLocation(&projectileHorizontalDirection, &projectileVerticalDirection, projectileDrect_p, enemyDrect_p, playerDrect_p);
 
     initSound(&sound);
     Mix_PlayMusic(sound.music_p, -1);
@@ -121,32 +114,7 @@ int handleEvent() {
     return 0;
 }
 
-Point getProjectileDirection(int direction) {
-    if(direction == PROJECTILE_DIRECTION_HORIZONTAL) {
-        return projectileDrect_p->rect_p->pos_p->x < playerDrect_p->rect_p->pos_p->x ? MOVE_RIGHT : MOVE_LEFT;
-    } else if (direction == PROJECTILE_DIRECTION_VERTICAL) {
-        return projectileDrect_p->rect_p->pos_p->y < playerDrect_p->rect_p->pos_p->y ? MOVE_DOWN : MOVE_UP;
-    }
-}
-
-void resetProjectileLocation() {
-    projectileDrect_p->rect_p->pos_p->x = enemyDrect_p->rect_p->pos_p->x;
-    projectileDrect_p->rect_p->pos_p->y = enemyDrect_p->rect_p->pos_p->y;
-    projectileHorizontalDirection = getProjectileDirection(PROJECTILE_DIRECTION_HORIZONTAL);
-    projectileVerticalDirection = getProjectileDirection(PROJECTILE_DIRECTION_VERTICAL);
-}
-
-int update() {
-    const int oldScore = score;
-
-    // UPDATE
-    int exit = handleEvent();
-
-    if(isGameOver) {
-        return exit;
-    }
-
-    // Update target
+void updateTarget() {
     move(targetDrect_p->rect_p, targetDirection, 2);
     if(isOutOfWin(targetDrect_p->rect_p)) {
         score = score - 1;
@@ -160,8 +128,9 @@ int update() {
         resetTargetPos(targetDrect_p, targetDirection);
         Mix_PlayChannel(-1, sfxScoreInc_p, 0);
     }
+}
 
-    // Update bad target
+void updateBadTarget() {
     move(badTargetDrect_p->rect_p, badTargetDirection, 2);
     if(isOutOfWin(badTargetDrect_p->rect_p)) {
         badTargetDirection = randomDirection();
@@ -174,15 +143,9 @@ int update() {
         resetTargetPos(badTargetDrect_p, badTargetDirection);
         Mix_PlayChannel(-1, sfxScoreDec_p, 0);
     }
+}
 
-    // UPDATE GUI
-    if(oldScore != score) {
-        destroyDrawableText(&scoreDtext);
-        sprintf(scoreText, "Score: %d", score);
-        initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
-    }
-
-    // Update enemy
+void updateEnemy() {
     const int ENEMY_SPEED = 1;
     if(enemyDrect_p->rect_p->pos_p->x < playerDrect_p->rect_p->pos_p->x) {
         move(enemyDrect_p->rect_p, MOVE_RIGHT, ENEMY_SPEED);
@@ -197,8 +160,9 @@ int update() {
     if(isColl(enemyDrect_p->rect_p, playerDrect_p->rect_p)) {
         gameOver();
     }
+}
 
-    // Update projectile
+void updateProjectile() {
     const int PROJECTILE_SPEED = 2;
     move(projectileDrect_p->rect_p, projectileHorizontalDirection, PROJECTILE_SPEED);
     move(projectileDrect_p->rect_p, projectileVerticalDirection, PROJECTILE_SPEED);
@@ -207,10 +171,32 @@ int update() {
         if(playerHp <= 0) {
             gameOver();
         }
-        resetProjectileLocation();
+        resetProjectileLocation(&projectileHorizontalDirection, &projectileVerticalDirection, projectileDrect_p, enemyDrect_p, playerDrect_p);
     }
     if(isOutOfWin(projectileDrect_p->rect_p)) {
-        resetProjectileLocation();
+        resetProjectileLocation(&projectileHorizontalDirection, &projectileVerticalDirection, projectileDrect_p, enemyDrect_p, playerDrect_p);
+    }
+}
+
+int update() {
+    const int oldScore = score;
+
+    // UPDATE
+    int exit = handleEvent();
+
+    if(isGameOver) {
+        return exit;
+    }
+
+    updateTarget();
+    updateBadTarget();
+    updateEnemy();
+    updateProjectile();
+
+    if(oldScore != score) {
+        destroyDrawableText(&scoreDtext);
+        sprintf(scoreText, "Score: %d", score);
+        initDrawableText(&display, &scoreDtext, &scoreTextRect, scoreText);
     }
 
     return exit;
@@ -243,20 +229,6 @@ void destroy() {
     destroyDrect(playerDrect_p);
     destroyDrect(targetDrect_p);
     destroyDisplay(&display);
-}
-
-void resetTargetPos(DrawableRect* target_p, Point targetDirection) {
-    do {
-        randomPos(target_p->rect_p);
-    } while(!isInValidQuadrant(target_p, targetDirection));
-}
-
-int isInValidQuadrant(DrawableRect* target_p, Point targetDirection) {
-    return
-        target_p->rect_p->pos_p->x < WINDOW_WIDTH /2 && targetDirection.x ==  1 ||
-        target_p->rect_p->pos_p->x > WINDOW_WIDTH /2 && targetDirection.x == -1 ||
-        target_p->rect_p->pos_p->y < WINDOW_HEIGHT/2 && targetDirection.y ==  1 ||
-        target_p->rect_p->pos_p->y > WINDOW_HEIGHT/2 && targetDirection.y == -1 ;
 }
 
 void gameOver() {
