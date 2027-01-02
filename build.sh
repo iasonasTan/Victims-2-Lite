@@ -21,7 +21,7 @@ mkdir "$OUT_DIR"
 
 # Compile source
 echo "Compiling source"
-gcc $COMPILER_ARGS $LIBRARIES --include-directory="$INCLUDE_DIR" \
+gcc $COMPILER_ARGS -Wall -Wextra -Wpedantic $LIBRARIES --include-directory="$INCLUDE_DIR" \
     $(find "$SRC_DIR" -type f -name "*.c") \
     -o "$OUT_DIR/$OUT_FILE"
 
