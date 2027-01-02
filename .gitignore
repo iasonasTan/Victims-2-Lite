@@ -7,3 +7,4 @@ bin/
 obj/
 SDL_Game.depend
 SDL_Game.layout
+SDL_Game.cbp
