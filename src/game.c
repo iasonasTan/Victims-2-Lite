@@ -28,23 +28,12 @@ void move(Rect* rect_p, Point direction, int steps) {
  * Detecs collision between rect1 and rect2
  */
 int isColl(Rect* rect1_p, Rect* rect2_p) {
-    const int r1x = rect1_p->pos_p->x;
-    const int r1y = rect1_p->pos_p->y;
-    const int r1w = rect1_p->siz_p->w;
-    const int r1h = rect1_p->siz_p->h;
-
-    const int r2x = rect2_p->pos_p->x;
-    const int r2y = rect2_p->pos_p->y;
-    const int r2w = rect2_p->siz_p->w;
-    const int r2h = rect2_p->siz_p->h;
-
-    int collh =
-        (r2x+r2w > r1x && r2x+r2w < r1x+r1w) ||
-        (r1x+r1w > r2x && r1x+r1w < r2x+r2w);
-    int collv =
-        (r2y+r2h > r1y && r2y+r2h < r1y+r1h) ||
-        (r1y+r1h > r2y && r1y+r1h < r2y+r2h);
-    return collh && collv;
+    int separated =
+        rect1_p->pos_p->x + rect1_p->siz_p->w <= rect2_p->pos_p->x ||
+        rect2_p->pos_p->x + rect2_p->siz_p->w <= rect1_p->pos_p->x ||
+        rect1_p->pos_p->y + rect1_p->siz_p->h <= rect2_p->pos_p->y ||
+        rect2_p->pos_p->y + rect2_p->siz_p->h <= rect1_p->pos_p->y;
+    return !separated;
 }
 
 void print(Rect rect) {
